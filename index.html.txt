@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Магазин</title>
+  <script src="https://telegram.org"></script>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --card: #181b22;
+      --card-hover: #21252f;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --green: #10b981;
+      --red: #ef4444;
+      --border: #2a2f3b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 90px; -webkit-tap-highlight-color: transparent; }
+
+    /* Навигация сверху */
+    .top-nav {
+      display: flex; gap: 8px; padding: 12px; position: sticky; top: 0;
+      background: rgba(15, 17, 21, 0.92); backdrop-filter: blur(8px); z-index: 50;
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-btn {
+      flex: 1; padding: 10px; border: 1px solid var(--border); background: var(--card);
+      color: var(--text); border-radius: 10px; font-weight: 600; font-size: 14px; cursor: pointer;
+    }
+    .nav-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    .container { padding: 12px; max-width: 600px; margin: 0 auto; }
+    .hidden { display: none !important; }
+
+    /* Фильтры и поиск */
+    .search-input {
+      width: 100%; padding: 11px 14px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); font-size: 14px; margin-bottom: 10px;
+    }
+    .cats-scroll {
+      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .cats-scroll::-webkit-scrollbar { display: none; }
+    .cat-chip {
+      padding: 7px 14px; border-radius: 20px; background: var(--card); border: 1px solid var(--border);
+      color: var(--muted); font-size: 13px; white-space: nowrap; cursor: pointer; font-weight: 500;
+    }
+    .cat-chip.active { background: var(--text); color: var(--bg); border-color: var(--text); font-weight: 600; }
+
+    /* Сетка товаров */
+    .products-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .prod-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 10px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .prod-img {
+      width: 100%; height: 120px; object-fit: cover; border-radius: 10px;
+      background: #232732; margin-bottom: 8px;
+    }
+    .prod-brand { font-size: 11px; text-transform: uppercase; color: var(--accent); font-weight: 700; letter-spacing: 0.5px; }
+    .prod-flavor { font-size: 14px; font-weight: 600; margin: 3px 0 6px; line-height: 1.25; }
+    .prod-stock { font-size: 11px; color: var(--muted); margin-bottom: 8px; }
+    .prod-bottom { display: flex; align-items: center; justify-content: space-between; margin-top: auto; }
+    .prod-price { font-size: 15px; font-weight: 700; }
+    .add-btn {
+      padding: 7px 12px; border-radius: 8px; border: none; background: var(--accent);
+      color: #fff; font-weight: 600; font-size: 13px; cursor: pointer;
+    }
+    .qty-box { display: flex; align-items: center; gap: 8px; background: #252a36; border-radius: 8px; padding: 4px 8px; }
+    .qty-btn { background: none; border: none; color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; padding: 0 4px; }
+
+    /* Плавающая кнопка корзины */
+    .cart-bar {
+      position: fixed; bottom: 14px; left: 12px; right: 12px; max-width: 576px; margin: 0 auto;
+      background: var(--green); color: #fff; padding: 14px 18px; border-radius: 14px;
+      display: flex; justify-content: space-between; align-items: center;
+      font-weight: 700; font-size: 15px; box-shadow: 0 8px 24px rgba(0,0,0,0.5); cursor: pointer; z-index: 60;
+    }
+
+    /* Модальное окно / Корзина */
+    .modal {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 100;
+      display: flex; align-items: flex-end; justify-content: center;
+    }
+    .modal-sheet {
+      background: var(--card); width: 100%; max-width: 600px; border-radius: 20px 20px 0 0;
+      padding: 18px; max-height: 85vh; overflow-y: auto; border-top: 1px solid var(--border);
+    }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .close-btn { background: #2a2f3b; border: none; color: #fff; width: 30px; height: 30px; border-radius: 50%; font-size: 16px; cursor: pointer; }
+
+    .cart-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 0; border-bottom: 1px solid var(--border);
+    }
+    .primary-btn {
+      width: 100%; padding: 14px; border-radius: 12px; border: none; background: var(--accent);
+      color: #fff; font-weight: 700; font-size: 15px; cursor: pointer; margin-top: 12px;
+    }
+    .primary-btn.green { background: var(--green); }
+    .primary-btn.red { background: var(--red); }
+
+    /* Админ-панель */
+    .admin-tabs { display: flex; gap: 6px; margin-bottom: 14px; overflow-x: auto; }
+    .admin-tab {
+      padding: 8px 12px; border-radius: 8px; background: var(--card); border: 1px solid var(--border);
+      color: var(--muted); font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer;
+    }
+    .admin-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    .box {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px; margin-bottom: 12px;
+    }
+    .box h3 { font-size: 15px; margin-bottom: 10px; color: #fff; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+    .input {
+      width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-size: 13px;
+    }
+    .stat-row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 14px; border-bottom: 1px solid #232732; }
+    .stat-row:last-child { border-bottom: none; }
+    .stat-big { font-size: 20px; font-weight: 800; color: var(--green); margin-top: 8px; }
+    .pill-btn {
+      display: inline-block; padding: 8px 12px; margin: 4px 4px 0 0; border-radius: 8px;
+      background: #252a36; border: 1px solid var(--border); color: #fff; font-size: 13px; cursor: pointer;
+    }
+    .list-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px;
+    }
+    .small-btn {
+      padding: 5px 9px; border-radius: 6px; border: none; font-size: 12px; cursor: pointer; color: #fff; background: #374151;
+    }
+    .small-btn.del { background: var(--red); }
+  </style>
+</head>
+<body>
+
+  <!-- Верхнее меню (появляется только для админа) -->
+  <div id="adminNav" class="top-nav hidden">
+    <button class="nav-btn active" onclick="switchMainView('shop')">🛍 Витрина</button>
+    <button class="nav-btn" onclick="switchMainView('admin')">⚙️ Админка</button>
+  </div>
+
+  <!-- ================= ВИТРИНА ПОКУПАТЕЛЯ ================= -->
+  <div id="shopView" class="container">
+    <input type="text" id="searchInput" class="search-input" placeholder="Поиск по вкусу или бренду..." oninput="renderShop()" />
+    <div id="catsContainer" class="cats-scroll"></div>
+    <div id="productsGrid" class="products-grid"></div>
+  </div>
+
+  <!-- Плавающая плашка корзины -->
+  <div id="cartBar" class="cart-bar hidden" onclick="openCart()">
+    <span id="cartBarCount">Корзина (0)</span>
+    <span id="cartBarTotal">0 ₽ →</span>
+  </div>
+
+  <!-- Модалка корзины -->
+  <div id="cartModal" class="modal hidden">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3>Ваш заказ</h3>
+        <button class="close-btn" onclick="closeCart()">✕</button>
+      </div>
+      <div id="cartItemsList"></div>
+      <div class="stat-row" style="margin-top: 10px; font-weight: 700; font-size: 16px;">
+        <span>Итого:</span>
+        <span id="modalTotal">0 ₽</span>
+      </div>
+      <button id="submitOrderBtn" class="primary-btn green" onclick="submitOrder()">Оформить заказ</button>
+    </div>
+  </div>
+
+  <!-- ================= АДМИН-ПАНЕЛЬ ================= -->
+  <div id="adminView" class="container hidden">
+    <div class="admin-tabs">
+      <button class="admin-tab active" onclick="switchAdminTab('stock')">📦 Склад</button>
+      <button class="admin-tab" onclick="switchAdminTab('courier')">🛵 ЗП Курьера</button>
+      <button class="admin-tab" onclick="switchAdminTab('profit')">💰 Моя прибыль</button>
+      <button class="admin-tab" onclick="switchAdminTab('rates')">🛠 Тарифы</button>
+    </div>
+
+    <!-- Вкладка 1: Склад -->
+    <div id="tab-stock">
+      <div class="box">
+        <h3 id="prodFormTitle">Добавить / обновить товар</h3>
+        <input type="hidden" id="editProdId" />
+        <div class="form-grid">
+          <input id="pCat" class="input" placeholder="Категория (Жижи, Поды...)" />
+          <input id="pBrand" class="input" placeholder="Бренд (XROS, Rick...)" />
+        </div>
+        <div class="form-grid">
+          <input id="pFlavor" class="input" placeholder="Вкус / Модель" />
+          <input id="pPhoto" class="input" placeholder="Ссылка на фото (необяз.)" />
+        </div>
+        <div class="form-grid" style="grid-template-columns: 1fr 1fr 1fr;">
+          <input id="pBuy" type="number" class="input" placeholder="Закуп ₽" />
+          <input id="pSell" type="number" class="input" placeholder="Продажа ₽" />
+          <input id="pStock" type="number" class="input" placeholder="Остаток шт" />
+        </div>
+        <button class="primary-btn" onclick="saveProduct()">Сохранить товар</button>
