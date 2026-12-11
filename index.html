@@ -458,16 +458,23 @@ async function saveProduct() {
   }
   const url = id ? `${API_URL}/api/admin/products/${id}` : `${API_URL}/api/admin/products`;
   const method = id ? "PUT" : "POST";
-  const res = await fetch(url, {
-    method,
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload)
-  });
-  if (res.ok) {
-    resetProdForm();
-    await initApp();
+    try {
+    const res = await fetch(url, {
+      method,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    if (res.ok) {
+      resetProdForm();
+      await initApp();
+      tg.showAlert("Товар сохранён!");
+    } else {
+      const errText = await res.text();
+      tg.showAlert(`Ошибка ${res.status}: ${errText}`);
+    }
+  } catch (e) {
+    tg.showAlert(`Сеть/CORS: ${e.message}`);
   }
-}
 
 async function deleteProduct(id) {
   if (!confirm("Удалить товар?")) return;
