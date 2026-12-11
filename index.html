@@ -23,7 +23,7 @@
     .top-nav { display: flex; gap: 8px; padding: 10px 12px; background: var(--card); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20; }
     .nav-btn { flex: 1; padding: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); border-radius: 10px; font-weight: 600; cursor: pointer; }
     .nav-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
-    .search-input, .input { width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: 14px; }
+    .search-input, .input, textarea.input { width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: 14px; }
     .cats-scroll { display: flex; gap: 8px; overflow-x: auto; padding: 10px 0; }
     .cat-pill, .pill-btn { padding: 7px 14px; border-radius: 20px; border: 1px solid var(--border); background: var(--card); color: var(--text); white-space: nowrap; cursor: pointer; font-size: 13px; }
     .cat-pill.active { background: var(--accent); border-color: var(--accent); }
@@ -42,8 +42,8 @@
     .modal-sheet { background: var(--card); width: 100%; max-width: 600px; margin: 0 auto; border-radius: 16px 16px 0 0; padding: 16px; max-height: 85vh; overflow-y: auto; }
     .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
     .close-btn { background: var(--bg); border: 1px solid var(--border); color: var(--text); width: 30px; height: 30px; border-radius: 8px; cursor: pointer; }
-    .admin-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
-    .admin-tab { padding: 8px 4px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: 12px; font-weight: 600; cursor: pointer; }
+    .admin-tabs { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 12px; padding-bottom: 4px; }
+    .admin-tab { padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
     .admin-tab.active { background: var(--accent); border-color: var(--accent); }
     .box { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
     .box h3 { font-size: 15px; margin-bottom: 10px; }
@@ -98,6 +98,7 @@
     <button class="admin-tab" onclick="switchAdminTab('courier')">🛵 Курьер</button>
     <button class="admin-tab" onclick="switchAdminTab('profit')">💰 Прибыль</button>
     <button class="admin-tab" onclick="switchAdminTab('rates')">⚙️ Тарифы</button>
+    <button class="admin-tab" onclick="switchAdminTab('broadcast')">📢 Рассылка</button>
   </div>
 
   <div id="tab-stock">
@@ -160,5 +161,3 @@
         <input id="exName" class="input" placeholder="Название (Доставка)" />
         <input id="exPrice" type="number" class="input" placeholder="Цена ₽" />
       </div>
-      <button class="primary-btn" onclick="addExtra()">Добавить услугу</button>
-      <div id="extrasConfigList" style="margin-top:10px;"></div>
