@@ -344,9 +344,9 @@ function renderCatalog() {
           ${qty === 0
             ? `<button class="add-btn" onclick="changeCart(${p.id}, 1)">+</button>`
             : `<div class="qty-box">
-                 <button onclick="changeCart(${p.id}, -1)">-</button>
-                 <span>${qty}</span>
-                 <button onclick="changeCart(${p.id}, 1)">+</button>
+                <button onclick="changeCart(${p.id}, -1)">-</button>
+                <span>${qty}</span>
+                <button onclick="changeCart(${p.id}, 1)">+</button>
                </div>`
           }
         </div>
@@ -373,8 +373,27 @@ function updateCartBar() {
     if (p) { count += qty; total += p.sell_price * qty; }
   }
   bar.classList.toggle("hidden", count === 0);
-  const info = document.getElementById("cartInfo");
-  if (info) info.textContent = `${count} шт. • ${total} ₽`;
+  const countEl = document.getElementById("cartBarCount");
+  const totalEl = document.getElementById("cartBarTotal");
+  if (countEl) countEl.textContent = `Корзина (${count})`;
+  if (totalEl) totalEl.textContent = `${total} ₽ →`;
+}
+
+function openCart() {
+  const list = document.getElementById("cartItemsList");
+  let total = 0;
+  list.innerHTML = Object.entries(cart).map(([id, qty]) => {
+    const p = products.find(x => x.id == id);
+    if (!p) return "";
+    total += p.sell_price * qty;
+    return `<div class="stat-row"><span>${p.brand} ${p.flavor} × ${qty}</span><b>${p.sell_price * qty} ₽</b></div>`;
+  }).join("");
+  document.getElementById("modalTotal").textContent = `${total} ₽`;
+  document.getElementById("cartModal").classList.remove("hidden");
+}
+
+function closeCart() {
+  document.getElementById("cartModal").classList.add("hidden");
 }
 
 async function submitOrder() {
@@ -393,6 +412,7 @@ async function submitOrder() {
   });
   if (res.ok) {
     cart = {};
+    closeCart();
     updateCartBar();
     tg.showAlert("Заказ отправлен! Скоро с вами свяжутся.");
     await initApp();
@@ -407,7 +427,7 @@ function renderAdminProducts() {
   list.innerHTML = products.map(p => `
     <div class="box list-row">
       <div>
-        <b>${p.brand} — ${p.flavor}</b><br>
+        <b>${p.brand} - ${p.flavor}</b><br>
         <span style="color:var(--muted)">${p.category} • Закуп: ${p.buy_price}₽ / Продажа: ${p.sell_price}₽ • Остаток: <b>${p.stock} шт</b></span>
       </div>
       <div style="display:flex;gap:6px;">
@@ -458,7 +478,7 @@ async function saveProduct() {
   }
   const url = id ? `${API_URL}/api/admin/products/${id}` : `${API_URL}/api/admin/products`;
   const method = id ? "PUT" : "POST";
-    try {
+  try {
     const res = await fetch(url, {
       method,
       headers: { "Content-Type": "application/json" },
@@ -475,6 +495,7 @@ async function saveProduct() {
   } catch (e) {
     tg.showAlert(`Сеть/CORS: ${e.message}`);
   }
+}
 
 async function deleteProduct(id) {
   if (!confirm("Удалить товар?")) return;
@@ -505,73 +526,3 @@ async function loadShiftData() {
     `<button class="pill-btn" onclick="logExtra(${e.id})">+ ${e.name} (${e.price}₽)</button>`
   ).join("") || `<span style="color:var(--muted)">Добавьте услуги во вкладке «Тарифы»</span>`;
 
-  document.getElementById("extrasConfigList").innerHTML = extras.map(e =>
-    `<div class="list-row"><span>${e.name} — ${e.price} ₽</span><button class="small-btn" onclick="deleteExtra(${e.id})">🗑</button></div>`
-  ).join("");
-
-  const cats = [...new Set(products.map(p => p.category))];
-  document.getElementById("catRatesList").innerHTML = cats.map(c => {
-    const val = (data.rates && data.rates[c]) || 0;
-    return `
-      <div class="list-row">
-        <span>${c}</span>
-        <div style="display:flex;gap:6px;">
-          <input id="rate_${c}" type="number" class="input" style="width:80px;padding:6px;" value="${val}" />
-          <button class="small-btn" onclick="saveRate('${c}')">ОК</button>
-        </div>
-      </div>`;
-  }).join("") || `<span style="color:var(--muted)">Сначала добавьте товары на склад</span>`;
-}
-
-async function saveRate(category) {
-  const rate = Number(document.getElementById(`rate_${category}`).value || 0);
-  await fetch(`${API_URL}/api/admin/rates`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ admin_id: userId, category, rate })
-  });
-  tg.showAlert("Ставка сохранена");
-}
-
-async function addExtra() {
-  const name = document.getElementById("exName").value.trim();
-  const price = Number(document.getElementById("exPrice").value || 0);
-  if (!name || !price) return;
-  await fetch(`${API_URL}/api/admin/extras`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ admin_id: userId, name, price })
-  });
-  document.getElementById("exName").value = "";
-  document.getElementById("exPrice").value = "";
-  loadShiftData();
-}
-
-async function deleteExtra(id) {
-  await fetch(`${API_URL}/api/admin/extras/${id}?admin_id=${userId}`, { method: "DELETE" });
-  loadShiftData();
-}
-
-async function logExtra(extraId) {
-  await fetch(`${API_URL}/api/admin/shift/extra`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ admin_id: userId, extra_id: extraId })
-  });
-  loadShiftData();
-}
-
-async function closeShift() {
-  if (!confirm("Закрыть смену и обнулить калькулятор курьера и прибыли?")) return;
-  await fetch(`${API_URL}/api/admin/shift/close`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ admin_id: userId })
-  });
-  loadShiftData();
-}
-
-initApp();
-</script>
-</body>
-</html>
