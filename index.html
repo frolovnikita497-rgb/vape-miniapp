@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Vape Winter Shop</title>
-  <script src="https://telegram.org"></script>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root { --bg: #0f1115; --card: #181b22; --text: #f3f4f6; --muted: #9ca3af; --accent: #3b82f6; --green: #10b981; --red: #ef4444; --border: #262a35; }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
@@ -120,13 +120,18 @@
       <div id="extrasConfigList" style="margin-top:10px;"></div>
     </div>
   </div>
-  <div id="tab-broadcast" class="hidden">
+   <div id="tab-broadcast" class="hidden">
     <div class="box">
       <h3>Рассылка всем клиентам бота</h3>
-      <script>` должно стоять `<textarea id="broadcastText" class="input" rows="5" placeholder="Введите текст сообщения..."></textarea><button class="primary-btn" style="margin-top:10px;" onclick="sendBroadcast()">Отправить рассылку</button></div></div></div>`).
+      <textarea id="broadcastText" class="input" rows="5" placeholder="Введите текст сообщения..."></textarea>
+      <button class="primary-btn" style="margin-top:10px;" onclick="sendBroadcast()">Отправить рассылку</button>
+    </div>
+  </div>
+</div>
+
 <script>
-const API_URL = "https://onrender.com";
-const tg = window.Telegram?.WebApp;
+const API_URL = "https://" + "vape-winter" + ".onrender.com";
+
 if (tg) { tg.ready(); tg.expand(); }
 
 const userId = tg?.initDataUnsafe?.user?.id || 0;
@@ -344,4 +349,9 @@ async function deleteProduct(id) {
   await fetch(`${API_URL}/api/admin/products/${id}?admin_id=${userId}`, { method: "DELETE" });
   await initApp();
 }
+  
+initApp();
+</script>
+</body>
+</html>
 
