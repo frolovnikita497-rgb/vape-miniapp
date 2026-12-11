@@ -142,18 +142,17 @@
 </head>
 <body>
 
-  <!-- Верхнее меню (появляется только для админа) -->
-  <div id="topNav" class="top-nav hidden">
-    <button class="nav-btn active" onclick="switchMainView('shop')">🛍 Витрина</button>
-    <button class="nav-btn" onclick="switchMainView('admin')">⚙️ Админка</button>
-  </div>
+<div id="topNav" class="top-nav hidden">
+  <button class="nav-btn active" onclick="switchMainView('shop')">🛍 Витрина</button>
+  <button class="nav-btn" onclick="switchMainView('admin')">⚙️ Админка</button>
+</div>
 
-  <!-- ================= ВИТРИНА ПОКУПАТЕЛЯ ================= -->
-  <div id="shopView" class="container">
-    <input type="text" id="searchInput" class="search-input" placeholder="Поиск по вкусу или бренду..." oninput="renderShop()" />
-    <div id="categoryList" class="cats-scroll"></div>
-    <div id="productGrid" class="products-grid"></div>
-  </div>
+<div id="shopView" class="container">
+  <input type="text" id="searchInput" class="search-input" placeholder="Поиск по вкусу или бренду..." oninput="renderCatalog()" />
+  <div id="categoryList" class="cats-scroll"></div>
+  <div id="productGrid" class="products-grid"></div>
+</div>
+
 
   <!-- Плавающая плашка корзины -->
   <div id="cartBar" class="cart-bar hidden" onclick="openCart()">
