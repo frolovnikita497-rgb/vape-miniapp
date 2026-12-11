@@ -6,16 +6,7 @@
   <title>Vape Winter Shop</title>
   <script src="https://telegram.org"></script>
   <style>
-    :root {
-      --bg: #0f1115;
-      --card: #181b22;
-      --text: #f3f4f6;
-      --muted: #9ca3af;
-      --accent: #3b82f6;
-      --green: #10b981;
-      --red: #ef4444;
-      --border: #262a35;
-    }
+    :root { --bg: #0f1115; --card: #181b22; --text: #f3f4f6; --muted: #9ca3af; --accent: #3b82f6; --green: #10b981; --red: #ef4444; --border: #262a35; }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
     body { background: var(--bg); color: var(--text); padding-bottom: 80px; }
     .hidden { display: none !important; }
@@ -60,38 +51,27 @@
   </style>
 </head>
 <body>
-
 <div id="topNav" class="top-nav hidden">
   <button class="nav-btn active" onclick="switchMainView('shop')">🛍 Витрина</button>
   <button class="nav-btn" onclick="switchMainView('admin')">⚙️ Админка</button>
 </div>
-
 <div id="shopView" class="container">
   <input type="text" id="searchInput" class="search-input" placeholder="Поиск по вкусу или бренду..." oninput="renderCatalog()" />
   <div id="categoryList" class="cats-scroll"></div>
   <div id="productGrid" class="products-grid"></div>
 </div>
-
 <div id="cartBar" class="cart-bar hidden" onclick="openCart()">
   <span id="cartBarCount">Корзина (0)</span>
   <span id="cartBarTotal">0 ₽ →</span>
 </div>
-
 <div id="cartModal" class="modal hidden">
   <div class="modal-sheet">
-    <div class="modal-header">
-      <h3>Ваш заказ</h3>
-      <button class="close-btn" onclick="closeCart()">✕</button>
-    </div>
+    <div class="modal-header"><h3>Ваш заказ</h3><button class="close-btn" onclick="closeCart()">✕</button></div>
     <div id="cartItemsList"></div>
-    <div class="stat-row" style="margin-top: 10px; font-weight: 700; font-size: 16px;">
-      <span>Итого:</span>
-      <span id="modalTotal">0 ₽</span>
-    </div>
+    <div class="stat-row" style="margin-top:10px;font-weight:700;font-size:16px;"><span>Итого:</span><span id="modalTotal">0 ₽</span></div>
     <button id="submitOrderBtn" class="primary-btn green" onclick="submitOrder()">Оформить заказ</button>
   </div>
 </div>
-
 <div id="adminView" class="container hidden">
   <div class="admin-tabs">
     <button class="admin-tab active" onclick="switchAdminTab('stock')">📦 Склад</button>
@@ -100,7 +80,6 @@
     <button class="admin-tab" onclick="switchAdminTab('rates')">⚙️ Тарифы</button>
     <button class="admin-tab" onclick="switchAdminTab('broadcast')">📢 Рассылка</button>
   </div>
-
   <div id="tab-stock">
     <div class="box">
       <h3 id="prodFormTitle">Добавить / обновить товар</h3>
@@ -112,52 +91,257 @@
       </div>
       <div class="form-grid">
         <input id="pFlavor" class="input" placeholder="Вкус / Модель" />
-        <label class="file-label" for="pPhotoFile">
-          <span id="pPhotoLabel">📷 Выбрать фото</span>
-          <input id="pPhotoFile" type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(event)" />
-        </label>
+        <label class="file-label" for="pPhotoFile"><span id="pPhotoLabel">📷 Выбрать фото</span><input id="pPhotoFile" type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(event)" /></label>
       </div>
       <img id="pPhotoPreview" class="photo-preview hidden" src="" alt="Предпросмотр" />
-      <div class="form-grid" style="grid-template-columns: 1fr 1fr 1fr;">
+      <div class="form-grid" style="grid-template-columns:1fr 1fr 1fr;">
         <input id="pBuy" type="number" class="input" placeholder="Закуп ₽" />
         <input id="pSell" type="number" class="input" placeholder="Продажа ₽" />
         <input id="pStock" type="number" class="input" placeholder="Остаток шт" />
       </div>
       <button class="primary-btn" onclick="saveProduct()">Сохранить товар</button>
-      <button id="cancelEditBtn" class="small-btn hidden" style="margin-top:8px; width:100%;" onclick="resetProdForm()">Отменить редактирование</button>
+      <button id="cancelEditBtn" class="small-btn hidden" style="margin-top:8px;width:100%;" onclick="resetProdForm()">Отменить редактирование</button>
     </div>
     <div id="adminProductList"></div>
   </div>
-
   <div id="tab-courier" class="hidden">
-    <div class="box">
-      <h3>Расчёт за текущую смену</h3>
-      <div id="courierStats"></div>
-      <div class="stat-big" id="courierTotal">0 ₽</div>
-    </div>
-    <div class="box">
-      <h3>Добавить доп. услугу или доставку в смену</h3>
-      <div id="extraPills" style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;"></div>
-      <button class="primary-btn red" onclick="closeShift()">Закрыть смену и обнулить счётчик</button>
-    </div>
+    <div class="box"><h3>Расчёт за текущую смену</h3><div id="courierStats"></div><div class="stat-big" id="courierTotal">0 ₽</div></div>
+    <div class="box"><h3>Добавить доп. услугу или доставку</h3><div id="extraPills" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;"></div><button class="primary-btn red" onclick="closeShift()">Закрыть смену и обнулить счётчик</button></div>
   </div>
-
   <div id="tab-profit" class="hidden">
+    <div class="box"><h3>Финансы текущей смены</h3><div id="profitStats"></div><div class="stat-big" id="netProfitTotal">0 ₽</div></div>
+  </div>
+  <div id="tab-rates" class="hidden">
+    <div class="box"><h3>Ставка курьера за 1 шт.</h3><div id="catRatesList"></div></div>
     <div class="box">
-      <h3>Финансы текущей смены</h3>
-      <div id="profitStats"></div>
-      <div class="stat-big" id="netProfitTotal">0 ₽</div>
+      <h3>Доп. услуги курьера</h3>
+      <div class="form-grid"><input id="exName" class="input" placeholder="Название" /><input id="exPrice" type="number" class="input" placeholder="Цена ₽" /></div>
+      <button class="primary-btn" onclick="addExtra()">Добавить услугу</button>
+      <div id="extrasConfigList" style="margin-top:10px;"></div>
     </div>
   </div>
+  <div id="tab-broadcast" class="hidden">
+    <div class="box">
+      <h3>Рассылка всем клиентам бота</h3>
+      <script>` должно стоять `<textarea id="broadcastText" class="input" rows="5" placeholder="Введите текст сообщения..."></textarea><button class="primary-btn" style="margin-top:10px;" onclick="sendBroadcast()">Отправить рассылку</button></div></div></div>`).
+<script>
+const API_URL = "https://onrender.com";
+const tg = window.Telegram?.WebApp;
+if (tg) { tg.ready(); tg.expand(); }
 
-  <div id="tab-rates" class="hidden">
-    <div class="box">
-      <h3>Ставка курьера за 1 шт. по категориям</h3>
-      <div id="catRatesList"></div>
-    </div>
-    <div class="box">
-      <h3>Доп. услуги курьера (доставка, такси и т.д.)</h3>
-      <div class="form-grid">
-        <input id="exName" class="input" placeholder="Название (Доставка)" />
-        <input id="exPrice" type="number" class="input" placeholder="Цена ₽" />
-      </div>
+const userId = tg?.initDataUnsafe?.user?.id || 0;
+let isAdmin = false;
+let products = new Array();
+let cart = {};
+let activeCategory = "Все";
+
+function showMsg(text) {
+  if (tg && tg.showAlert) tg.showAlert(text);
+  else alert(text);
+}
+
+function handlePhotoUpload(event) {
+  const file = event.target.files.item(0);
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = new Image();
+    img.onload = function() {
+      const canvas = document.createElement("canvas");
+      const maxSide = 500;
+      let w = img.width, h = img.height;
+      if (w > maxSide || h > maxSide) {
+        if (w > h) { h = Math.round((h * maxSide) / w); w = maxSide; }
+        else { w = Math.round((w * maxSide) / h); h = maxSide; }
+      }
+      canvas.width = w; canvas.height = h;
+      canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+      const compressed = canvas.toDataURL("image/jpeg", 0.78);
+      document.getElementById("pPhotoData").value = compressed;
+      document.getElementById("pPhotoPreview").src = compressed;
+      document.getElementById("pPhotoPreview").classList.remove("hidden");
+      document.getElementById("pPhotoLabel").textContent = "✅ Фото загружено";
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+async function initApp() {
+  try {
+    const res = await fetch(`${API_URL}/api/init?user_id=${userId}`);
+    if (!res.ok) return showMsg(`Ошибка сервера ${res.status}: ${await res.text()}`);
+    const data = await res.json();
+    isAdmin = Boolean(data.is_admin);
+    products = Array.isArray(data.products) ? data.products : new Array();
+    if (isAdmin) {
+      document.getElementById("topNav").classList.remove("hidden");
+      renderAdminProducts();
+    } else {
+      showMsg(`Нет прав админа. Твой ID: ${userId}`);
+    }
+    renderCategories();
+    renderCatalog();
+  } catch (e) {
+    showMsg(`Нет связи с сервером: ${e.message}`);
+  }
+}
+
+function switchMainView(view) {
+  document.getElementById("shopView").classList.toggle("hidden", view !== "shop");
+  document.getElementById("adminView").classList.toggle("hidden", view !== "admin");
+  document.querySelectorAll(".nav-btn").forEach((b, i) => {
+    b.classList.toggle("active", (view === "shop" && i === 0) || (view === "admin" && i === 1));
+  });
+  if (view === "admin") loadShiftData();
+}
+
+function switchAdminTab(tab) {
+  const tabs = ["stock", "courier", "profit", "rates", "broadcast"];
+  tabs.forEach(t => document.getElementById(`tab-${t}`)?.classList.toggle("hidden", t !== tab));
+  document.querySelectorAll(".admin-tab").forEach((b, i) => b.classList.toggle("active", tabs.at(i) === tab));
+  if (tab === "courier" || tab === "profit" || tab === "rates") loadShiftData();
+}
+
+function renderCategories() {
+  const cats = ["Все", ...new Set(products.map(p => p.category))];
+  document.getElementById("categoryList").innerHTML = cats.map(c =>
+    `<button class="cat-pill ${c === activeCategory ? 'active' : ''}" onclick="selectCategory('${c}')">${c}</button>`
+  ).join("");
+}
+
+function selectCategory(cat) { activeCategory = cat; renderCategories(); renderCatalog(); }
+
+function renderCatalog() {
+  const query = (document.getElementById("searchInput")?.value || "").toLowerCase();
+  const filtered = products.filter(p => (activeCategory === "Все" || p.category === activeCategory) && `${p.brand} ${p.flavor} ${p.category}`.toLowerCase().includes(query) && p.stock > 0);
+  const grid = document.getElementById("productGrid");
+  if (!filtered.length) {
+    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:30px;">Товаров пока нет</div>`;
+    return;
+  }
+  grid.innerHTML = filtered.map(p => {
+    const qty = cart[p.id] || 0;
+    const imgHtml = p.photo_url ? `<img src="${p.photo_url}" alt="">` : "";
+    const btnHtml = qty === 0
+      ? `<button class="add-btn" onclick="changeCart(${p.id}, 1)">+</button>`
+      : `<div class="qty-box"><button onclick="changeCart(${p.id}, -1)">-</button><span>${qty}</span><button onclick="changeCart(${p.id}, 1)">+</button></div>`;
+    return `<div class="card">${imgHtml}<div class="card-brand">${p.brand}</div><div class="card-title">${p.flavor}</div><div class="card-bottom"><div class="price">${p.sell_price} ₽</div>${btnHtml}</div></div>`;
+  }).join("");
+}
+
+function changeCart(id, delta) {
+  const prod = products.find(p => p.id === id);
+  if (!prod) return;
+  const next = (cart[id] || 0) + delta;
+  if (next <= 0) delete cart[id];
+  else if (next <= prod.stock) cart[id] = next;
+  renderCatalog(); updateCartBar();
+}
+
+function updateCartBar() {
+  let count = 0, total = 0;
+  for (const [id, qty] of Object.entries(cart)) {
+    const p = products.find(x => x.id == id);
+    if (p) { count += qty; total += p.sell_price * qty; }
+  }
+  document.getElementById("cartBar").classList.toggle("hidden", count === 0);
+  document.getElementById("cartBarCount").textContent = `Корзина (${count})`;
+  document.getElementById("cartBarTotal").textContent = `${total} ₽ →`;
+}
+
+function openCart() {
+  let total = 0;
+  document.getElementById("cartItemsList").innerHTML = Object.entries(cart).map(([id, qty]) => {
+    const p = products.find(x => x.id == id);
+    if (!p) return "";
+    total += p.sell_price * qty;
+    return `<div class="stat-row"><span>${p.brand} ${p.flavor} × ${qty}</span><b>${p.sell_price * qty} ₽</b></div>`;
+  }).join("");
+  document.getElementById("modalTotal").textContent = `${total} ₽`;
+  document.getElementById("cartModal").classList.remove("hidden");
+}
+
+function closeCart() { document.getElementById("cartModal").classList.add("hidden"); }
+
+async function submitOrder() {
+  const items = Object.entries(cart).map(([id, qty]) => ({ product_id: Number(id), qty }));
+  if (!items.length) return;
+  const user = tg?.initDataUnsafe?.user || {};
+  const res = await fetch(`${API_URL}/api/order`, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ user_id: user.id || 0, username: user.username || "", full_name: `${user.first_name || ""} ${user.last_name || ""}`.trim(), items })
+  });
+  if (res.ok) { cart = {}; closeCart(); updateCartBar(); showMsg("Заказ отправлен!"); await initApp(); }
+  else showMsg("Ошибка при оформлении. Проверьте наличие.");
+}
+
+function renderAdminProducts() {
+  document.getElementById("adminProductList").innerHTML = products.map(p =>
+    `<div class="box list-row"><div><b>${p.brand} - ${p.flavor}</b><br><span style="color:var(--muted)">${p.category} • Закуп: ${p.buy_price}₽ / Продажа: ${p.sell_price}₽ • Остаток: <b>${p.stock} шт</b></span></div><div style="display:flex;gap:6px;"><button class="small-btn" onclick="editProduct(${p.id})">✏️</button><button class="small-btn" onclick="deleteProduct(${p.id})">🗑</button></div></div>`
+  ).join("");
+}
+
+function editProduct(id) {
+  const p = products.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById("editProdId").value = p.id;
+  document.getElementById("pCat").value = p.category;
+  document.getElementById("pBrand").value = p.brand;
+  document.getElementById("pFlavor").value = p.flavor;
+  document.getElementById("pPhotoData").value = p.photo_url || "";
+  if (p.photo_url) {
+    document.getElementById("pPhotoPreview").src = p.photo_url;
+    document.getElementById("pPhotoPreview").classList.remove("hidden");
+    document.getElementById("pPhotoLabel").textContent = "✅ Фото есть (изменить)";
+  } else {
+    document.getElementById("pPhotoPreview").classList.add("hidden");
+    document.getElementById("pPhotoLabel").textContent = "📷 Выбрать фото";
+  }
+  document.getElementById("pBuy").value = p.buy_price;
+  document.getElementById("pSell").value = p.sell_price;
+  document.getElementById("pStock").value = p.stock;
+  document.getElementById("prodFormTitle").textContent = "Редактировать товар";
+  document.getElementById("cancelEditBtn").classList.remove("hidden");
+  window.scrollTo(0, 0);
+}
+
+function resetProdForm() {
+  document.getElementById("editProdId").value = "";
+  document.getElementById("pPhotoData").value = "";
+  document.getElementById("pPhotoFile").value = "";
+  document.getElementById("pPhotoPreview").classList.add("hidden");
+  document.getElementById("pPhotoLabel").textContent = "📷 Выбрать фото";
+  ["pCat", "pBrand", "pFlavor", "pBuy", "pSell", "pStock"].forEach(id => document.getElementById(id).value = "");
+  document.getElementById("prodFormTitle").textContent = "Добавить / обновить товар";
+  document.getElementById("cancelEditBtn").classList.add("hidden");
+}
+
+async function saveProduct() {
+  const id = document.getElementById("editProdId").value;
+  const payload = {
+    admin_id: userId,
+    category: document.getElementById("pCat").value.trim(),
+    brand: document.getElementById("pBrand").value.trim(),
+    flavor: document.getElementById("pFlavor").value.trim(),
+    photo_url: document.getElementById("pPhotoData").value || "",
+    buy_price: Number(document.getElementById("pBuy").value || 0),
+    sell_price: Number(document.getElementById("pSell").value || 0),
+    stock: Number(document.getElementById("pStock").value || 0)
+  };
+  if (!payload.category || !payload.brand || !payload.flavor) return showMsg("Заполните категорию, бренд и вкус");
+  try {
+    const res = await fetch(id ? `${API_URL}/api/admin/products/${id}` : `${API_URL}/api/admin/products`, {
+      method: id ? "PUT" : "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
+    });
+    if (res.ok) { resetProdForm(); await initApp(); showMsg("Товар сохранён!"); }
+    else showMsg(`Ошибка ${res.status}: ${await res.text()}`);
+  } catch (e) { showMsg(`Ошибка запроса: ${e.message}`); }
+}
+
+async function deleteProduct(id) {
+  if (!confirm("Удалить товар?")) return;
+  await fetch(`${API_URL}/api/admin/products/${id}?admin_id=${userId}`, { method: "DELETE" });
+  await initApp();
+}
+
