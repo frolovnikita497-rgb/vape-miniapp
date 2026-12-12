@@ -14,7 +14,7 @@
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:15px;overscroll-behavior:none}
-  body{padding-bottom:70px} /* Место под нижнее меню */
+  body{padding-bottom:70px}
   .topbar{position:sticky;top:0;z-index:10;background:var(--bg);padding:12px 14px 8px;border-bottom:1px solid var(--secondary)}
   .topbar h1{margin:0 0 8px;font-size:20px;font-weight:700}
   .search-wrap input{width:100%;padding:10px 12px;border-radius:12px;border:none;background:var(--secondary);color:var(--text);font-size:15px;outline:none}
@@ -161,15 +161,33 @@
 </nav>
 
 <script>
-// ВАЖНО: укажите ссылку на ваш сервис на Render (без слэша на конце)
+// ⚠️ УКАЖИТЕ ССЫЛКУ НА RENDER БЕЗ СЛЭША НА КОНЦЕ
 const API_URL = "https://vape-winter.onrender.com"; 
 
 const tg = window.Telegram ? window.Telegram.WebApp : null;
 if (tg) { try { tg.ready(); tg.expand(); } catch (e) {} }
+
 const INIT_DATA = tg ? (tg.initData || "") : "";
+
+// --- АВАРИЙНАЯ ПРОВЕРКА ---
+window.onerror = function(msg, url, line) {
+    if (tg && tg.showAlert) tg.showAlert("JS Ошибка: " + msg + "\nСтрока: " + line);
+    return false;
+};
+
+if (API_URL.includes("YOUR-SERVICE")) {
+    if (tg) tg.showAlert("КРИТИЧЕСКАЯ ОШИБКА:\nВы не изменили API_URL в index.html на ссылку вашего Render!");
+    else alert("КРИТИЧЕСКАЯ ОШИБКА: API_URL не изменен!");
+}
+
+if (tg && !INIT_DATA) {
+    if (tg.showAlert) tg.showAlert("ВНИМАНИЕ:\nTelegram не передал данные (initData пуст). Возможно, вы открыли сайт по прямой ссылке, а не через кнопку в боте.");
+}
+// --------------------------
+
 const DEFAULT_CATEGORIES = ["Жидкости", "Поды", "Картриджи", "Испарители", "Снюс", "Расходники", "Прочее"];
 
-const API_URL = "https://vape-winter.onrender.com";
+const S = {
   products: [], isAdmin: false, user: null, cart: {},
   search: "", category: "all", rates: {}, deliveryFee: 0,
   shift: null, editingId: null, tab: "catalog",
@@ -191,7 +209,7 @@ async function api(path, options = {}) {
   try {
     res = await fetch(API_URL + path, opts);
   } catch (e) {
-    showAlert("Нет соединения с сервером. Проверьте интернет (возможно, сервер просыпается, подождите 30 секунд).");
+    showAlert("СЕТЕВАЯ ОШИБКА!\nСервер Render не отвечает. Возможно, он просыпается (подождите 30 секунд) или ссылка API_URL неверна.");
     throw e;
   }
 
@@ -201,18 +219,13 @@ async function api(path, options = {}) {
   if (!res.ok) {
     let msg = "Ошибка " + res.status;
     if (data && data.detail) msg = typeof data.detail === "string" ? data.detail : JSON.stringify(data.detail);
-    showAlert(msg);
+    showAlert("Ошибка сервера: " + msg);
     throw new Error(msg);
   }
   return data;
 }
 
 async function init() {
-  // ДИАГНОСТИКА
-  if (!INIT_DATA) {
-    console.warn("initData пуст!");
-  }
-
   try {
     const auth = await api("/api/auth", { method: "POST" });
     S.isAdmin = !!auth.is_admin;
@@ -221,8 +234,14 @@ async function init() {
     console.error("Ошибка авторизации:", e); 
   }
 
+  // Если сервер сказал, что вы админ — показываем вкладку
   if (S.isAdmin) {
     document.getElementById("admin-tab-btn").classList.remove("hidden");
+  } else {
+    // Если вы админ, но вкладка не появилась, покажем почему
+    if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
+        console.warn("Вы не админ. Ваш ID: ", tg.initDataUnsafe.user.id);
+    }
   }
 
   await loadProducts();
