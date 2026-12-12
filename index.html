@@ -169,7 +169,7 @@ if (tg) { try { tg.ready(); tg.expand(); } catch (e) {} }
 const INIT_DATA = tg ? (tg.initData || "") : "";
 const DEFAULT_CATEGORIES = ["Жидкости", "Поды", "Картриджи", "Испарители", "Снюс", "Расходники", "Прочее"];
 
-const S = {
+const API_URL = "https://vape-winter.onrender.com";
   products: [], isAdmin: false, user: null, cart: {},
   search: "", category: "all", rates: {}, deliveryFee: 0,
   shift: null, editingId: null, tab: "catalog",
